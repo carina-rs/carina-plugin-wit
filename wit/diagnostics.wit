@@ -60,7 +60,7 @@ interface protected-material {
     }
     variant material {
         aws-session(aws-session),
-        github-token(string),
+        secret(string),
     }
     enum registration-error { limit-exceeded, closed-context }
     /// Idempotent by credential value; retains earlier generations for redaction.
