@@ -35,13 +35,6 @@ interface provider {
         binding-pattern,
     };
 
-    enum plan-op {
-        create,
-        read,
-        update,
-        delete,
-    }
-
     /// Returns JSON-serialized ProviderInfo
     info: func() -> string;
 
@@ -235,11 +228,6 @@ interface provider {
         pending: pending-delete,
     ) -> result<delete-outcome, provider-error>;
 
-    required-permissions: func(
-        id: resource-id,
-        operation: plan-op,
-    ) -> list<string>;
-
     /// For a wait whose `until` predicate reads `attr-path` of the resource
     /// at `target-id`, return binding-name patterns describing which neighbor
     /// effects could mutate that attribute. The planner matches these patterns
@@ -282,6 +270,24 @@ interface provider {
     /// Results correspond to requests by position; raw resource values are retained.
     resolve-references: func(requests: list<reference-request>)
         -> result<list<result<reference-outcome, reference-error>>, provider-error>;
+
+    /// Call a function this provider declares in its schema.
+    ///
+    /// - Called only after `initialize` succeeded on this instance; it uses
+    ///   that instance's configuration and credentials.
+    /// - `name` is the declared function name without the instance name
+    ///   (one word, or two words joined by a dot, e.g. `kms.decrypt`).
+    /// - Arguments are positional. Trailing optional arguments are omitted
+    ///   by not passing them.
+    /// - The guest registers the result as `secret` protected material
+    ///   before returning it.
+    /// - Error messages never contain the arguments or the result.
+    /// - The function is read-only and returns the same value for the same
+    ///   arguments.
+    ///
+    /// Unknown names and invalid arguments are returned as `provider-error`
+    /// as `invalid-input`; traps are reserved for guest crashes.
+    call-function: func(name: string, args: list<value>) -> result<value, provider-error>;
 
     /// Normalize known leaves before planning, retaining every opaque slot
     /// exactly once in its original resource/top-level attribute. Resources

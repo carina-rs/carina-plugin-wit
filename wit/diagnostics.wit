@@ -53,16 +53,10 @@ interface diagnostics {
 }
 
 interface protected-material {
-    record aws-session {
-        access-key-id: string,
-        secret-access-key: string,
-        session-token: option<string>,
-    }
     variant material {
-        aws-session(aws-session),
         secret(string),
     }
     enum registration-error { limit-exceeded, closed-context }
-    /// Idempotent by credential value; retains earlier generations for redaction.
+    /// Idempotent by secret value; retains earlier generations for redaction.
     register: func(input: material) -> result<_, registration-error>;
 }
