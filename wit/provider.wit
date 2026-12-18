@@ -1,9 +1,6 @@
 interface provider {
     use types.{
         resource-id,
-        reference-scope-values,
-        reference-scope,
-        initialize-result,
         state,
         read-outcome,
         persisted-state,
@@ -50,9 +47,8 @@ interface provider {
 
     validate-config: func(attrs: list<tuple<string, value>>) -> result<_, provider-error>;
 
-    /// Initialize the provider and report the scope the host uses to expand
-    /// short references before comparing provider-read values.
-    initialize: func(attrs: list<tuple<string, value>>) -> result<initialize-result, provider-error>;
+    /// Initialize the provider instance with its configuration.
+    initialize: func(attrs: list<tuple<string, value>>) -> result<_, provider-error>;
 
     /// Read the current provider-side state of an existing resource.
     ///

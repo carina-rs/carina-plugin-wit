@@ -5,25 +5,6 @@ interface types {
         identity: string,
     }
 
-    /// Values that let the host expand a short reference (for example a bare
-    /// name) into the long form the provider would read back.
-    record reference-scope-values {
-        partition: string,
-        region: string,
-        account: string,
-    }
-
-    /// `unavailable` means the host compares reference-form values exactly.
-    variant reference-scope {
-        available(reference-scope-values),
-        unavailable,
-    }
-
-    /// Result of a successful `initialize`.
-    record initialize-result {
-        reference-scope: reference-scope,
-    }
-
     /// Attribute values serialized as JSON strings for complex/nested types.
     variant value {
         bool-val(bool),
